@@ -58,6 +58,74 @@ aks-ensure-creds() {
 }
 
 
+# Install project dependencies in a directory, detecting the package manager.
+# Node priority: pnpm > bun > yarn > npm (lockfile first, then packageManager
+# field in package.json, then npm as default). Maven if pom.xml exists.
+# Go (go mod download) if go.mod exists.
+# Usage: _install_worktree_deps <abs-path>
+_install_worktree_deps() {
+  local dir="$1"
+  local tool=""
+
+  if [[ -f "${dir}/package.json" ]]; then
+    if [[ -f "${dir}/pnpm-lock.yaml" ]]; then
+      tool="pnpm"
+    elif [[ -f "${dir}/bun.lockb" || -f "${dir}/bun.lock" ]]; then
+      tool="bun"
+    elif [[ -f "${dir}/yarn.lock" ]]; then
+      tool="yarn"
+    elif [[ -f "${dir}/package-lock.json" ]]; then
+      tool="npm"
+    elif grep -Eq '"packageManager"[[:space:]]*:[[:space:]]*"pnpm@' "${dir}/package.json"; then
+      tool="pnpm"
+    elif grep -Eq '"packageManager"[[:space:]]*:[[:space:]]*"yarn@' "${dir}/package.json"; then
+      tool="yarn"
+    elif grep -Eq '"packageManager"[[:space:]]*:[[:space:]]*"bun@' "${dir}/package.json"; then
+      tool="bun"
+    else
+      tool="npm"
+    fi
+  elif [[ -f "${dir}/pom.xml" ]]; then
+    tool="mvn"
+  elif [[ -f "${dir}/go.mod" ]]; then
+    echo "📦 Running go mod download..."
+    if ! command -v go >/dev/null 2>&1; then
+      echo "❌ go not found; install it first"
+      return 1
+    fi
+    if (cd "$dir" && go mod download); then
+      echo "✅ go mod download completed"
+      return 0
+    else
+      echo "❌ go mod download failed"
+      return 1
+    fi
+  else
+    return 0
+  fi
+
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "❌ $tool not found; install it first (for pnpm/yarn, try: corepack enable)"
+    return 1
+  fi
+
+  echo "📦 Running $tool install..."
+  if (cd "$dir" && "$tool" install); then
+    echo "✅ $tool install completed"
+  else
+    echo "❌ $tool install failed"
+    return 1
+  fi
+
+  # Husky: hooksPath is shared across worktrees via the bare repo config,
+  # but .husky/_ is generated per worktree. Ensure it exists.
+  if [[ -d "${dir}/.husky" && ! -d "${dir}/.husky/_" ]]; then
+    echo "🪝 Setting up husky hooks..."
+    (cd "$dir" && npx --no-install husky install 2>/dev/null || npx --no-install husky)
+  fi
+}
+
+
 create_worktree() {
   local issue_key="$1"
   local base_branch="$2"
@@ -126,16 +194,7 @@ create_worktree() {
   echo "📍 Path: $abs_worktree_path"
   echo ""
 
-  # Run install based on project type
-  if [[ -f "${abs_worktree_path}/package.json" ]]; then
-    echo "📦 Running npm install..."
-    npm install --prefix "$abs_worktree_path" \
-      && echo "✅ npm install completed" || echo "❌ npm install failed"
-  elif [[ -f "${abs_worktree_path}/pom.xml" ]]; then
-    echo "📦 Running mvn install..."
-    (cd "$abs_worktree_path" && mvn install) \
-      && echo "✅ mvn install completed" || echo "❌ mvn install failed"
-  fi
+  _install_worktree_deps "$abs_worktree_path"
 
   echo ""
   echo "📂 Switching to worktree..."
@@ -225,16 +284,7 @@ checkout_worktree() {
   echo "📍 Path: $abs_worktree_path"
   echo ""
 
-  # Run install based on project type
-  if [[ -f "${abs_worktree_path}/package.json" ]]; then
-    echo "📦 Running npm install..."
-    npm install --prefix "$abs_worktree_path" \
-      && echo "✅ npm install completed" || echo "❌ npm install failed"
-  elif [[ -f "${abs_worktree_path}/pom.xml" ]]; then
-    echo "📦 Running mvn install..."
-    (cd "$abs_worktree_path" && mvn install) \
-      && echo "✅ mvn install completed" || echo "❌ mvn install failed"
-  fi
+  _install_worktree_deps "$abs_worktree_path"
 
   echo ""
   echo "📂 Switching to worktree..."

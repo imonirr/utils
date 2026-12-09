@@ -14,7 +14,7 @@
     "sound_pack": "opencode.default"
   },
   "session": {
-    "sidebar": "auto",
+    "sidebar": "hide",
     "scrollbar": true,
     "submit_scroll": "bottom",
     "thinking": "hide",
@@ -30,5 +30,8 @@
     "scope": "cwd",
     "layout": "horizontal",
     "indicators": "status"
+  },
+  "prompt": {
+    "editor": false
   }
 }

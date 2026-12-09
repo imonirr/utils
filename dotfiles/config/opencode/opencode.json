@@ -1,7 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "update": "disable",
-  "model": "github-copilot/gpt-6.1-terra",
   "default_agent": "plan",
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" }

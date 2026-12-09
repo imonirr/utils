@@ -15,6 +15,7 @@ Operational notes:
 - Use repository root only for bare-repo commands such as `git --git-dir <repo>/.git worktree list`.
 - For any file/code change, first create a branch and check it out as its own worktree folder inside the bare repository, then do the work there.
 - Worktree folder names must match the full branch name (for example branch `add-password-rememberme-feature` uses folder `add-password-rememberme-feature`).
+- work in github worktree or cloned repo directory. Never cd outside it. Use relative paths or the workdir option.
 
 ## Principles
 

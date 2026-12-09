@@ -232,6 +232,6 @@ kubectl() {
 # }
 
 
-alias work="cd $HOME/work/softcode && tmux new-session -A -s softcode"
+alias work="cd $HOME/work/sj && tmux new-session -A -s sj"
 alias softcode="cd $HOME/work/softcode && tmux new-session -A -s softcode"
 alias imonir="cd $HOME/work/imonir && tmux new-session -A -s imonir"

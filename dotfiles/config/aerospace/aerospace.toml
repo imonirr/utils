@@ -169,30 +169,29 @@ run = "move-node-to-workspace 1"
 # run = "move-node-to-workspace 1"
 
 
-
-# finder to 1
-[[on-window-detected]]
-if.app-id = 'com.apple.finder'
-run = "move-node-to-workspace 1"
-
-# chrome to 3
+# chrome to 2
 [[on-window-detected]]
 if.app-id = 'com.google.Chrome'
 run = "move-node-to-workspace 2"
 
-# teams,slack to 3
+# finder to E
+[[on-window-detected]]
+if.app-id = 'com.apple.finder'
+run = "move-node-to-workspace E"
+
+
+# teams,slack, outlook to M
 [[on-window-detected]]
 if.app-id = 'com.microsoft.teams2'
 run = "move-node-to-workspace M"
 [[on-window-detected]]
 if.app-id = 'com.tinyspeck.slackmacgap'
 run = "move-node-to-workspace M"
-
-# outlook to m
 [[on-window-detected]]
 if.app-id = 'com.microsoft.Outlook'
 run = "move-node-to-workspace N"
 
+# keepassx to N
 [[on-window-detected]]
 if.app-id = 'org.keepassxc.keepassxc'
 run = "move-node-to-workspace N"
